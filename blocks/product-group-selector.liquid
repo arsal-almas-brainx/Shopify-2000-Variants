@@ -1,0 +1,167 @@
+{%- doc -%}
+  Combined-product "Model / Group" selector.
+
+  Presents every product in a chosen collection as one entry in a dropdown so that a
+  set of separate products (each capped at Shopify's 100-variant limit) can be browsed
+  as though they were a single product with many more variants.
+
+  Changing the dropdown loads the selected product's page (which uses the same combined
+  PDP template) by morphing <main> in place — falling back to a normal navigation.
+
+  The native `variant-picker` block still handles the per-product option dropdowns
+  (Color / Size / Material), so add-to-cart and inventory stay 100% native.
+{%- enddoc -%}
+
+{% liquid
+  assign block_settings = block.settings
+  assign group_collection = block_settings.collection
+  assign current_product = closest.product
+
+  if request.visual_preview_mode and current_product == blank
+    assign current_product = collections.all.products.first
+  endif
+%}
+
+{%- if group_collection != blank and group_collection.products_count > 1 -%}
+  <combined-product-selector
+    class="variant-option variant-option--dropdowns combined-product-selector spacing-style"
+    data-current-product-id="{{ current_product.id }}"
+    style="{% render 'spacing-style', settings: block_settings %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block_settings.label != blank -%}
+      <label for="CombinedGroup-{{ block.id }}">{{ block_settings.label | escape }}</label>
+    {%- endif -%}
+    <div class="variant-option__select-wrapper">
+      <select
+        id="CombinedGroup-{{ block.id }}"
+        class="variant-option__select"
+        ref="select"
+        aria-label="{{ block_settings.label | default: 'Model' | escape }}"
+      >
+        {%- for group_product in group_collection.products -%}
+          <option
+            value="{{ group_product.url }}"
+            {% if group_product.id == current_product.id %}
+              selected="selected"
+            {% endif %}
+          >
+            {{ group_product.title | escape }}
+          </option>
+        {%- endfor -%}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+  </combined-product-selector>
+
+  <script
+    src="{{ 'product-group-selector.js' | asset_url }}"
+    type="module"
+  ></script>
+{%- elsif request.design_mode -%}
+  <div class="combined-product-selector__placeholder">
+    {{ 'Select a collection in this block’s settings to enable the model/group selector.' }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .combined-product-selector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs, 0.5rem);
+    width: 100%;
+  }
+
+  .combined-product-selector label {
+    font-size: var(--font-size--sm);
+  }
+
+  .combined-product-selector__placeholder {
+    padding: var(--padding-md, 1rem);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--style-border-radius-inputs, 0);
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-secondary, var(--color-foreground));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Model / group selector",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Combines every product in the selected collection into one \"model\" dropdown. Assign this same product template to every product in the collection."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Combined products collection"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Dropdown label",
+      "default": "Model"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Model / group selector",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

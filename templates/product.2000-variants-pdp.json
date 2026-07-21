@@ -170,10 +170,22 @@
               },
               "blocks": {}
             },
+            "product_group_selector_2000": {
+              "type": "product-group-selector",
+              "settings": {
+                "collection": "2000-variants",
+                "label": "Model",
+                "padding-block-start": 0,
+                "padding-block-end": 8,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
               "settings": {
-                "variant_style": "buttons",
+                "variant_style": "dropdowns",
                 "show_swatches": false,
                 "alignment": "left",
                 "padding-block-start": 0,
@@ -247,6 +259,7 @@
           "block_order": [
             "group_icgrde",
             "divider_VJhene",
+            "product_group_selector_2000",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
             "text_aEtTtq"
